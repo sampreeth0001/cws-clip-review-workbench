@@ -1,0 +1,4 @@
+clip_id,audio_type,source_redacted,permission_basis,reference_label,reference_label_status,classifier_prediction,classifier_confidence,reviewer_decision,category,final_label,reviewer_id,review_timestamp_utc,notes_redacted
+SIM-001,Simulated,Synthetic Test Set,Simulated local test clip (no CWS audio),Simulated_Bird,Checked,Simulated_Bird,0.93,Confirm,Bird,Simulated_Bird,reviewer_demo,2026-12-28T14:08:42Z,Clear harmonic call; matches reference label.
+SIM-003,Simulated,Synthetic Test Set,Simulated local test clip (no CWS audio),Simulated_Frog,Checked,Simulated_Bird,0.67,Correct,Amphibian,Simulated_Frog,reviewer_demo,2026-12-28T14:08:42Z,"Classifier predicted bird, but low-frequency pulse matches frog."
+SIM-006,Simulated,Synthetic Test Set,Simulated local test clip (no CWS audio),,Unavailable,Simulated_Frog,0.72,Unsure,Background,,reviewer_demo,2026-12-28T14:08:42Z,Reference label unavailable; excluded from accuracy metrics.

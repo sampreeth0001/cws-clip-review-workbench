@@ -60,7 +60,16 @@ MANIFEST_FIELDS = [
     "classifier_confidence",
 ]
 
-REVIEW_FIELDS = [
+from review_store import (
+    CSV_LOCK,
+    GPS_PATTERN,
+    REVIEW_FIELDS,
+    VALID_DECISIONS,
+    load_reviews as _load_reviews_store,
+    save_review as _save_review_store,
+)
+
+_LEGACY_REVIEW_FIELDS = [
     "clip_id",
     "audio_type",
     "source_redacted",
@@ -77,8 +86,6 @@ REVIEW_FIELDS = [
     "notes_redacted",
 ]
 
-GPS_PATTERN = re.compile(r"\b-?\d{1,2}\.\d{3,}\s*[,/ ]\s*-?\d{1,3}\.\d{3,}\b")
-CSV_LOCK = threading.Lock()
 
 
 def load_manifest(manifest_path: Path = MANIFEST_PATH) -> dict[str, dict[str, str]]:
@@ -135,16 +142,7 @@ def sanitize_clip_for_ui(row: dict[str, str], meta: dict[str, float] | None = No
 
 
 def load_reviews(review_path: Path = REVIEW_CSV_PATH) -> dict[str, dict[str, str]]:
-    if not review_path.exists():
-        return {}
-    reviews: dict[str, dict[str, str]] = {}
-    with open(review_path, "r", newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            cid = (row.get("clip_id") or "").strip()
-            if cid:
-                reviews[cid] = {k: (v or "").strip() for k, v in row.items()}
-    return reviews
-
+    return _load_reviews_store(review_path)
 
 def read_wav_mono(wav_path: Path) -> tuple[int, np.ndarray]:
     sr, raw = wavfile.read(str(wav_path))
@@ -275,59 +273,15 @@ def save_review(
     notes_redacted: str,
     review_path: Path = REVIEW_CSV_PATH,
 ) -> dict[str, str]:
-    decision = reviewer_decision.strip()
-    if decision not in {"Confirm", "Correct", "Unsure"}:
-        raise ValueError("Choose Confirm, Correct, or Unsure.")
-
-    clean_cat = category.strip()
-    if clean_cat not in VALID_CATEGORIES:
-        raise ValueError("Invalid category selection.")
-
-    clean_notes = notes_redacted.strip()
-    if GPS_PATTERN.search(clean_notes):
-        raise ValueError(
-            "Safeguard: Notes appear to contain GPS coordinates. Remove location details before saving."
-        )
-
-    clean_reviewer = reviewer_id.strip()
-    if not clean_reviewer:
-        raise ValueError("Reviewer ID / initials are required.")
-
-    clean_final = final_label.strip()
-    if decision == "Correct" and not clean_final:
-        raise ValueError("Enter the corrected species label.")
-    if decision == "Confirm" and not clean_final:
-        clean_final = clip_row.get("reference_label") or clip_row.get("classifier_prediction") or ""
-
-    record = {
-        "clip_id": clip_row["clip_id"],
-        "audio_type": clip_row.get("audio_type", ""),
-        "source_redacted": clip_row.get("source_redacted", ""),
-        "permission_basis": clip_row.get("permission_basis", ""),
-        "reference_label": clip_row.get("reference_label", ""),
-        "reference_label_status": clip_row.get("reference_label_status", ""),
-        "classifier_prediction": clip_row.get("classifier_prediction", ""),
-        "classifier_confidence": clip_row.get("classifier_confidence", ""),
-        "reviewer_decision": decision,
-        "category": clean_cat,
-        "final_label": clean_final,
-        "reviewer_id": clean_reviewer,
-        "review_timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "notes_redacted": clean_notes,
-    }
-
-    with CSV_LOCK:
-        existing = load_reviews(review_path)
-        existing[record["clip_id"]] = record
-        review_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(review_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=REVIEW_FIELDS)
-            writer.writeheader()
-            for cid in sorted(existing.keys()):
-                writer.writerow({k: existing[cid].get(k, "") for k in REVIEW_FIELDS})
-
-    return record
-
+    return _save_review_store(
+        clip_row=clip_row,
+        reviewer_decision=reviewer_decision,
+        category=category,
+        final_label=final_label,
+        reviewer_id=reviewer_id,
+        notes_redacted=notes_redacted,
+        review_path=review_path,
+    )
 
 def _next_clip_id(prefix: str, existing_ids: set[str]) -> str:
     n = 1
