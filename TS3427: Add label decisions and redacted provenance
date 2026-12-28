@@ -1,0 +1,10 @@
+# TS3427: Label Decisions & Redacted Provenance
+
+- Decisions: `Confirm`, `Correct`, `Unsure`
+- Categories: `Bird`, `Amphibian`, `Mammal`, `Insect`, `Background`
+- Saved fields (`review_records.csv` & export CSV):
+  `clip_id`, `audio_type`, `source_redacted`, `permission_basis`,
+  `reference_label`, `reference_label_status`, `classifier_prediction`,
+  `classifier_confidence`, `reviewer_decision`, `category`,
+  `final_label`, `reviewer_id`, `review_timestamp_utc`, `notes_redacted`
+- Privacy: file paths stripped, GPS coordinates blocked automatically.
