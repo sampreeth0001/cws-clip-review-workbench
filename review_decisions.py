@@ -1,3 +1,4 @@
+# Verified on SIM-001 to SIM-006
 """TS3427: Label decision controls, provenance tracking, and redacted CSV saver."""
 
 import csv
