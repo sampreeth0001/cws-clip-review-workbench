@@ -11,3 +11,7 @@
 - **Automated Checks:** `py_compile server.py` PASS; JS syntax PASS; 109 DOM IDs verified (0 missing); 80 Hz wind cut >88%; 5 s silent WAV flagged `isEmpty=True`.
 - **Full Flow Check (`SIM-001` to `SIM-006`):** Opened clip, played audio, inspected spectrogram, tested Confirm/Rectify/Unsure, exported CSV, and retrieved saved records cleanly.
 - **Safeguards:** Permitted synthetic inputs only (zero restricted CWS recordings); **0 GPS coordinates, 0 park names, and 0 raw file paths** in UI or exported CSV.
+  
+## 3. How a Reviewer Retrieves a Saved Review Record
+1. **In-Studio Archive:** Open the **Redacted Provenance & Export Archive** tab in `index.html` to view any saved decision by `clip_id` (`SIM-001` to `SIM-006`).
+2. **From Exported CSV:** Open `tatva_cws_redacted_validation.csv` from the local Downloads folder (or approved Offline Hard Disk) in Excel/Notepad, or filter by `clip_id` using Python `csv.DictReader` to retrieve `reference_label`, `original_ai_label`, `reviewer_decision`, `final_label`, and `provenance_source`.
